@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/app_theme.dart';
 import '../../core/currency.dart';
+import '../../state/auth_controller.dart';
 import '../../state/ledger_controller.dart';
 import '../widgets/common_widgets.dart';
 
@@ -10,12 +11,15 @@ class SettingsScreen extends StatelessWidget {
   const SettingsScreen({
     super.key,
     required this.controller,
+    this.authController,
   });
 
   final LedgerController controller;
+  final AuthController? authController;
 
   @override
   Widget build(BuildContext context) {
+    final authUser = authController?.user;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
       children: [
@@ -24,19 +28,66 @@ class SettingsScreen extends StatelessWidget {
 
         // Profile Card
         Card(
-          child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            leading: AvatarBadge(member: controller.currentUser, radius: 22),
-            title: Text(
-              controller.currentUser.name,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            subtitle: Text(
-              controller.currentUser.email.isEmpty
-                  ? 'Local offline account'
-                  : controller.currentUser.email,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+          child: Column(
+            children: [
+              ListTile(
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                leading: AvatarBadge(member: controller.currentUser, radius: 22),
+                title: Text(
+                  controller.currentUser.name,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                subtitle: Text(
+                  controller.currentUser.email.isEmpty
+                      ? 'Local offline account'
+                      : controller.currentUser.email,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                trailing: authUser != null
+                    ? Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 9, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: authUser.isGoogle
+                              ? context.colors.primaryContainer
+                              : context.ledger.surfaceAlt,
+                          borderRadius: BorderRadius.circular(AppRadii.pill),
+                        ),
+                        child: Text(
+                          authUser.isGoogle ? 'Google' : 'Offline',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: authUser.isGoogle
+                                ? context.colors.primary
+                                : context.ledger.inkMuted,
+                          ),
+                        ),
+                      )
+                    : null,
+              ),
+              if (authController != null) ...[
+                const Divider(indent: 16, endIndent: 16),
+                ListTile(
+                  dense: true,
+                  leading: Icon(
+                    Icons.logout_rounded,
+                    size: 18,
+                    color: context.ledger.negative,
+                  ),
+                  title: Text(
+                    'Sign out / Switch account',
+                    style: TextStyle(
+                      color: context.ledger.negative,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13,
+                    ),
+                  ),
+                  onTap: () => authController!.signOut(),
+                ),
+              ],
+            ],
           ),
         ),
         const SizedBox(height: 20),

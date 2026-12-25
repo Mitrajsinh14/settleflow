@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../state/auth_controller.dart';
 import '../state/ledger_controller.dart';
 import 'screens/activity_screen.dart';
 import 'screens/add_expense_screen.dart';
@@ -12,9 +13,11 @@ class AppShell extends StatefulWidget {
   const AppShell({
     super.key,
     required this.controller,
+    this.authController,
   });
 
   final LedgerController controller;
+  final AuthController? authController;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -37,7 +40,10 @@ class _AppShellState extends State<AppShell> {
           GroupsScreen(controller: widget.controller),
           ActivityScreen(controller: widget.controller),
           AnalyticsScreen(controller: widget.controller),
-          SettingsScreen(controller: widget.controller),
+          SettingsScreen(
+            controller: widget.controller,
+            authController: widget.authController,
+          ),
         ];
 
         return Scaffold(

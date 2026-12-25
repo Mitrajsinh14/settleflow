@@ -164,6 +164,56 @@ class LedgerController extends ChangeNotifier {
     return result;
   }
 
+  /// Returns signed amount in minor units that [fromId] owes [toId] in [group].
+  /// Positive = [fromId] owes [toId].
+  /// Negative = [toId] owes [fromId].
+  /// Zero = settled between them in this group.
+  int debtBetweenInGroup(ExpenseGroup group, String fromId, String toId) {
+    if (fromId == toId) return 0;
+    final transfers = transfersForGroup(group);
+    for (final t in transfers) {
+      if (t.fromMemberId == fromId && t.toMemberId == toId) {
+        return t.amountMinor;
+      }
+      if (t.fromMemberId == toId && t.toMemberId == fromId) {
+        return -t.amountMinor;
+      }
+    }
+    return 0;
+  }
+
+  /// Finds the largest pending transfer involving the current user and [friendId]
+  /// across all groups, used for one-tap Settle Up from the Friends list.
+  ({ExpenseGroup group, DebtTransfer transfer})? largestTransferWithFriend(String friendId) {
+    ({ExpenseGroup group, DebtTransfer transfer})? best;
+    for (final group in _snapshot.groups) {
+      for (final t in transfersForGroup(group)) {
+        final involvesPair =
+            (t.fromMemberId == friendId && t.toMemberId == currentUser.id) ||
+                (t.fromMemberId == currentUser.id && t.toMemberId == friendId);
+        if (!involvesPair) continue;
+        if (best == null || t.amountMinor > best.transfer.amountMinor) {
+          best = (group: group, transfer: t);
+        }
+      }
+    }
+    return best;
+  }
+
+  /// Updates the current user's display name and email (e.g. after Google Sign-In).
+  Future<void> updateCurrentUserProfile({
+    required String name,
+    required String email,
+  }) async {
+    final trimmedName = name.trim();
+    if (trimmedName.isEmpty) return;
+    final updatedMembers = _snapshot.members.map((m) {
+      if (!m.isCurrentUser) return m;
+      return m.copyWith(name: trimmedName, email: email.trim());
+    }).toList();
+    await _commit(_snapshot.copyWith(members: updatedMembers));
+  }
+
   Future<void> _commit(LedgerSnapshot next) async {
     _snapshot = next;
     notifyListeners();

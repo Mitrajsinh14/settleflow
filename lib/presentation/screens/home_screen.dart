@@ -244,6 +244,24 @@ class HomeScreen extends StatelessWidget {
                     currencyCode: currencyCode,
                     compact: true,
                   ),
+                  onTap: item.netMinor == 0
+                      ? null
+                      : () {
+                          final match =
+                              controller.largestTransferWithFriend(item.member.id);
+                          if (match == null) return;
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => SettleUpScreen(
+                                controller: controller,
+                                initialGroupId: match.group.id,
+                                initialFromMemberId: match.transfer.fromMemberId,
+                                initialToMemberId: match.transfer.toMemberId,
+                                initialAmountMinor: match.transfer.amountMinor,
+                              ),
+                            ),
+                          );
+                        },
                 );
               },
             ),
