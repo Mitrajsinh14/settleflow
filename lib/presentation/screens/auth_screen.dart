@@ -138,7 +138,7 @@ class AuthScreen extends StatelessWidget {
               const SizedBox(height: 6),
               Center(
                 child: Text(
-                  'Free local session · Ready for Firebase Auth cloud sync',
+                  'Firebase Auth enabled · Project: distinguished-palace-83zd3',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),

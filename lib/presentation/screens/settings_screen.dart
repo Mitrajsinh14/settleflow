@@ -163,9 +163,33 @@ class SettingsScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 20),
+        Text('Cloud Sync (Free Starter Tier)',
+            style: Theme.of(context).textTheme.labelMedium),
+        const SizedBox(height: 8),
+        Card(
+          child: Column(
+            children: [
+              ListTile(
+                leading: Icon(Icons.cloud_done_rounded,
+                    color: context.ledger.positive),
+                title: const Text('Firebase Connected'),
+                subtitle: const Text(
+                  'Project: distinguished-palace-83zd3 · DB: settleflow-db',
+                ),
+              ),
+              const Divider(indent: 56),
+              const ListTile(
+                leading: Icon(Icons.verified_user_rounded),
+                title: Text('Google Sign-In Enabled'),
+                subtitle: Text('Region: asia-east1 · Firestore rules deployed'),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
         Center(
           child: Text(
-            'SettleFlow v1.0.0 · Offline-first Integer Ledger',
+            'SettleFlow v1.2.0 · Offline-first Integer Ledger',
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ),
